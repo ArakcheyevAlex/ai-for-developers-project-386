@@ -12,9 +12,14 @@ from fastapi.responses import (
     RedirectResponse,
     Response,
 )
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from generated.sdk.api.default import create_meeting_type, list_meeting_types, list_slots
+from generated.sdk.api.default import (
+    create_meeting_type,
+    list_meeting_types,
+    list_slots,
+)
 from generated.sdk.models import MeetingTypeExists, ServiceUnavailable, ValidationError
 from generated.sdk.models.meeting_type import MeetingType
 from generated.sdk.models.slot import Slot
@@ -27,6 +32,7 @@ from .storage import database
 app = FastAPI(title="Календарь звонков")
 app.include_router(meeting_types.router)
 app.include_router(slots_router)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"))
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 
 

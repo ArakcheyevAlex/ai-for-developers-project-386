@@ -1,16 +1,26 @@
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.schedule import MOSCOW
 from app.storage import database
+from generated.sdk.api.default import list_slots
 
 from .contract import assert_contract
 from .test_app import link_to
 
 ROUTE = "/api/meeting-types/{id}/slots"
+
+
+@pytest.fixture(autouse=True)
+def fixed_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "app.slots.calendar_now", lambda: datetime(2026, 1, 5, 9, tzinfo=MOSCOW)
+    )
 
 
 def test_guest_selects_free_time() -> None:
@@ -23,9 +33,16 @@ def test_guest_selects_free_time() -> None:
         response = client.get(ROUTE.format(id="intro"))
         assert_contract(response, ROUTE, 200)
         first = response.json()[0]
-        assert first["start"].endswith("+03:00")
+        assert first == {
+            "start": "2026-01-05T09:45:00+03:00",
+            "end": "2026-01-05T10:30:00+03:00",
+        }
         catalog = client.get("/meetings")
-        page = client.get(link_to(catalog.text, "Выбрать время"))
+        with patch.object(
+            list_slots, "asyncio_detailed", wraps=list_slots.asyncio_detailed
+        ) as sdk:
+            page = client.get(link_to(catalog.text, "Выбрать время"))
+        sdk.assert_awaited_once()
         assert "Время московское (UTC+3)" in page.text
         chosen = client.get(link_to(page.text, first["start"][11:16]))
         assert "Знакомство" in chosen.text
@@ -44,13 +61,9 @@ def test_other_meeting_blocks_time_but_not_adjacent_slot() -> None:
         )
     with TestClient(app) as client:
         url = ROUTE.format(id="short")
-        slots = client.get(url).json()
-        start = next(
-            s["start"]
-            for s in slots
-            if "T10:00" in s["start"] and s["start"][:10] != slots[0]["start"][:10]
-        )
-        end = start.replace("T10:", "T11:")
+        start = "2026-01-06T10:00:00+03:00"
+        end = "2026-01-06T11:00:00+03:00"
+        assert start in [s["start"] for s in client.get(url).json()]
         with database() as db, db:
             db.execute(
                 "INSERT INTO bookings VALUES ('hour', ?, ?, 'Гость', 'a@example.org')",

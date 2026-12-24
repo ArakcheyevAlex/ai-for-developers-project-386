@@ -10,6 +10,10 @@ from .storage import database
 router = APIRouter()
 
 
+def calendar_now() -> datetime:
+    return datetime.now(MOSCOW)
+
+
 @router.get("/api/meeting-types/{id}/slots")
 def available_slots(id: str) -> JSONResponse:
     try:
@@ -34,7 +38,7 @@ def available_slots(id: str) -> JSONResponse:
             {"code": "service_unavailable", "message": "Хранилище недоступно"},
             status_code=503,
         )
-    slots = free_slots(meeting["duration_minutes"], datetime.now(MOSCOW), booked)
+    slots = free_slots(meeting["duration_minutes"], calendar_now(), booked)
     return JSONResponse(
         [
             {"start": slot.start.isoformat(), "end": slot.end.isoformat()}

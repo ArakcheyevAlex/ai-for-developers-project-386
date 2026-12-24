@@ -22,3 +22,4 @@ jobs:
       - run: task install
       - run: uv run --locked python -m playwright install --with-deps chromium
       - run: task check
+      - run: task test-docker
