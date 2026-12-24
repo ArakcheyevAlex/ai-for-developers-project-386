@@ -21,3 +21,22 @@ model ServiceUnavailable {
   @statusCode status: 503;
   @body error: ServiceUnavailable;
 };
+
+model Slot {
+  start: offsetDateTime;
+  end: offsetDateTime;
+}
+
+model MeetingTypeNotFound {
+  code: "meeting_type_not_found";
+  message: string;
+}
+
+@route("/api/meeting-types/{id}/slots")
+@get op listSlots(@path id: string): Slot[] | {
+  @statusCode status: 404;
+  @body error: MeetingTypeNotFound;
+} | {
+  @statusCode status: 503;
+  @body error: ServiceUnavailable;
+};
