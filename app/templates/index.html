@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ request.app.title }}</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+            integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+            crossorigin="anonymous"></script>
+    <style>
+      body { margin: 0; background: #f5f7fb; color: #172945; font: 1rem system-ui, sans-serif; }
+      main { max-width: 36rem; margin: 16vh auto; padding: 1.5rem; }
+      h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.04em; }
+      button { padding: .8rem 1.2rem; border: 0; border-radius: .6rem; font: inherit;
+               background: #244bc0; color: white; cursor: pointer; }
+      button:hover { background: #17348b; }
+      output { display: block; margin-top: 1rem; color: #146451; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{{ request.app.title }}</h1>
+      <form action="{{ url_for('status') }}" hx-get="{{ url_for('status') }}" hx-target="#status">
+        <button type="submit">Проверить связь с сервером</button>
+      </form>
+      <output id="status"></output>
+    </main>
+  </body>
+</html>
