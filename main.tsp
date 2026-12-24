@@ -63,6 +63,53 @@ model MeetingTypeNotFound {
   message: string;
 }
 
+model BookingInput {
+  meeting_type_id: string;
+  start: offsetDateTime;
+  guest_name: string;
+  guest_email: string;
+}
+
+model Booking {
+  ...BookingInput;
+  meeting_type_name: string;
+  end: offsetDateTime;
+}
+
+model SlotTaken {
+  code: "slot_taken";
+  message: string;
+}
+
+model InvalidSlot {
+  code: "invalid_slot";
+  message: string;
+}
+
+@route("/api/bookings")
+@post op createBooking(@body item: BookingInput): {
+  @statusCode status: 201;
+  @body result: Booking;
+} | {
+  @statusCode status: 404;
+  @body error: MeetingTypeNotFound;
+} | {
+  @statusCode status: 409;
+  @body error: SlotTaken;
+} | {
+  @statusCode status: 422;
+  @body error: ValidationError | InvalidSlot;
+} | {
+  @statusCode status: 503;
+  @body error: ServiceUnavailable;
+};
+
+@route("/api/bookings/upcoming")
+@get op listUpcomingBookings(): Booking[] | {
+  @statusCode status: 503;
+  @body error: ServiceUnavailable;
+};
+
 @route("/api/meeting-types/{id}/slots")
 @get op listSlots(@path id: string): Slot[] | {
   @statusCode status: 404;

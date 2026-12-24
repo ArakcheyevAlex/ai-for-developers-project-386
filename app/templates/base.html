@@ -26,9 +26,15 @@
       .schedule h1 { margin-top: 1.5rem; }
       .schedule article { margin-top: 1rem; }
       .times { display: flex; flex-wrap: wrap; gap: .6rem; }
-      .times a { padding: .6rem 1rem; border-radius: .6rem; background: #e1edff;
+      .schedule button { font: inherit; border: 0; cursor: pointer; border-radius: .6rem; }
+      #guest { display: grid; gap: .75rem; max-width: 24rem; }
+      #guest input { display: block; box-sizing: border-box; width: 100%; padding: .5rem;
+                     font: inherit; border-radius: .5rem; border: 1px solid #72809a; }
+      #guest button { padding: .8rem 1rem; font-weight: 650; }
+      .schedule [role="alert"] { color: #a02222; }
+      .times a, .times button { padding: .6rem 1rem; border-radius: .6rem; background: #e1edff;
                  color: #143ba6; font-weight: 650; text-decoration: none; }
-      .times a:hover, .times a:focus-visible { background: #2154da; color: white; }
+      .times :is(a, button):is(:hover, :focus-visible) { background: #2154da; color: white; }
       .action:focus-visible { outline: 3px solid #142342; outline-offset: 4px; }
       ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
            border-top: 1px solid #dbe3f0; padding: 2rem 0 0; }
