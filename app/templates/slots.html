@@ -20,6 +20,7 @@
   {% endif %}
   {% if chosen or values %}
   <form id="guest" method="post" action="{{ request.url.path }}">
+    <p>Учебный календарь. Имя и email видны всем посетителям. Используйте вымышленные данные.</p>
     <label>Имя <input name="guest_name" autocomplete="name" required
       value="{{ values.guest_name if values else '' }}"></label>
     {% if errors.guest_name %}<span role="alert">{{ errors.guest_name }}</span>{% endif %}

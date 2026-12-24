@@ -11,4 +11,4 @@ COPY app app
 COPY generated/sdk generated/sdk
 ENV PATH="/calendar/.venv/bin:$PATH" CALENDAR_DB=/data/calendar.db
 USER 10001:10001
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
