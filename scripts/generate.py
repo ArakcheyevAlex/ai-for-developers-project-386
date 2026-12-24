@@ -29,15 +29,18 @@ def generate(output: Path) -> None:
         ],
         check=True,
     )
-    # Импорты из родительских пакетов SDK должны быть абсолютными.
+    # Генератор может ссылаться на соседний модуль через родительский пакет.
     for path in sdk.rglob("*.py"):
 
-        def absolute(match: re.Match[str], source: Path = path) -> str:
+        def normalize(match: re.Match[str], source: Path = path) -> str:
             package = source.parents[len(match[1]) - 1].relative_to(output)
-            prefix = ".".join(package.parts)
-            return f"from generated.{prefix}" + ("." if match[2] else "")
+            module = package.joinpath(*match[2].split("."))
+            current = source.parent.relative_to(output)
+            if module.is_relative_to(current):
+                return "from ." + ".".join(module.relative_to(current).parts)
+            return "from generated." + ".".join(module.parts)
 
-        path.write_text(re.sub(r"\bfrom (\.\.+)(?=(\w?))", absolute, path.read_text()))
+        path.write_text(re.sub(r"\bfrom (\.\.+)([\w.]*)", normalize, path.read_text()))
 
 
 def files(root: Path) -> dict[Path, bytes]:

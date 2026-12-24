@@ -50,6 +50,12 @@ def test_guest_selects_free_time() -> None:
         assert day in chosen.text
         assert first["start"][11:16] + "–" + first["end"][11:16] in chosen.text
         assert first in client.get(ROUTE.format(id="intro")).json()
+        with patch.object(list_slots, "asyncio_detailed") as malformed:
+            malformed.return_value.status_code = 200
+            malformed.return_value.content = b"{}"
+            malformed.return_value.parsed = []
+            html = client.get("/meetings/intro/slots").text
+            assert "Не удалось загрузить расписание" in html
 
 
 def test_other_meeting_blocks_time_but_not_adjacent_slot() -> None:

@@ -33,9 +33,4 @@ def create_meeting_type(item: MeetingTypeInput) -> JSONResponse:
             {"code": "meeting_type_exists", "message": "Идентификатор уже занят"},
             status_code=409,
         )
-    except sqlite3.Error:
-        return JSONResponse(
-            {"code": "service_unavailable", "message": "Хранилище недоступно"},
-            status_code=503,
-        )
     return JSONResponse(data, status_code=201)

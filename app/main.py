@@ -2,7 +2,6 @@ import sqlite3
 from datetime import date
 from pathlib import Path
 
-import httpx2
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import (
@@ -25,7 +24,7 @@ from generated.sdk.models.meeting_type import MeetingType
 from generated.sdk.models.slot import Slot
 
 from . import meeting_types
-from .client import api_client
+from .client import SDK_ERRORS, api_client, is_array_response
 from .slots import router as slots_router
 from .storage import database
 
@@ -59,34 +58,31 @@ async def index(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request=request, name="index.html")
 
 
+@app.exception_handler(sqlite3.Error)
+async def unavailable(request: Request, exc: sqlite3.Error) -> JSONResponse:
+    return JSONResponse(
+        {"code": "service_unavailable", "message": "Хранилище недоступно"},
+        status_code=503,
+    )
+
+
 @app.get("/api/meeting-types")
 def catalog() -> JSONResponse:
-    try:
-        with database() as connection:
-            rows = connection.execute(
-                "SELECT id, name, description, duration_minutes "
-                "FROM meeting_types ORDER BY sequence"
-            )
-            return JSONResponse([dict(row) for row in rows])
-    except sqlite3.Error:
-        return JSONResponse(
-            {"code": "service_unavailable", "message": "Хранилище недоступно"},
-            status_code=503,
+    with database() as connection:
+        rows = connection.execute(
+            "SELECT id, name, description, duration_minutes "
+            "FROM meeting_types ORDER BY sequence"
         )
+        return JSONResponse([dict(row) for row in rows])
 
 
 async def load_catalog(request: Request) -> list[MeetingType] | None:
     async with api_client(request) as client:
         try:
             result = await list_meeting_types.asyncio_detailed(client=client)
-        except httpx2.HTTPError, ValueError, KeyError, TypeError, AttributeError:
+        except SDK_ERRORS:
             return None
-        # SDK принимает пустой объект за пустой список при переборе JSON.
-        if (
-            result.status_code == 200
-            and result.content.lstrip().startswith(b"[")
-            and isinstance(result.parsed, list)
-        ):
+        if is_array_response(result) and isinstance(result.parsed, list):
             return result.parsed
         return None
 
@@ -124,7 +120,7 @@ async def admin_meetings(request: Request) -> Response:
                 result = await create_meeting_type.asyncio_detailed(
                     client=client, body=item
                 )
-        except httpx2.HTTPError, ValueError, KeyError, TypeError, AttributeError:
+        except SDK_ERRORS:
             pass
         else:
             body = result.parsed
@@ -157,9 +153,9 @@ async def slots(request: Request, id: str, start: str | None = None) -> HTMLResp
         async with api_client(request) as client:
             try:
                 result = await list_slots.asyncio_detailed(id, client=client)
-                if result.status_code == 200 and isinstance(result.parsed, list):
+                if is_array_response(result) and isinstance(result.parsed, list):
                     available = result.parsed
-            except httpx2.HTTPError, ValueError, KeyError, TypeError:
+            except SDK_ERRORS:
                 pass
     chosen = next((s for s in available or [] if s.start.isoformat() == start), None)
     days: dict[date, list[Slot]] = {}

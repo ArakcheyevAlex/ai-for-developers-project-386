@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from generated.sdk.models.service_unavailable_code import ServiceUnavailableCode
+from .service_unavailable_code import ServiceUnavailableCode
 
 T = TypeVar("T", bound="ServiceUnavailable")
 

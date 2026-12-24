@@ -33,7 +33,7 @@ tasks:
 
   test-docker:
     cmds:
-      - uv run --locked python -m pytest scripts/docker_smoke.py
+      - uv run --locked python -m pytest tests/docker_smoke.py
 
   check-all:
     cmds:

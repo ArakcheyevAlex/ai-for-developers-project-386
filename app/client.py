@@ -5,6 +5,14 @@ import httpx2
 from fastapi import Request
 
 from generated.sdk import Client
+from generated.sdk.types import Response
+
+SDK_ERRORS = (httpx2.HTTPError, ValueError, KeyError, TypeError, AttributeError)
+
+
+def is_array_response[T](result: Response[T]) -> bool:
+    # SDK принимает пустой объект за пустой список при переборе JSON.
+    return result.status_code == 200 and result.content.lstrip().startswith(b"[")
 
 
 @asynccontextmanager

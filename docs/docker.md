@@ -33,7 +33,7 @@ docker compose down
 При работающем Docker и установленном uv выполните из корня проекта
 
 ```sh
-uv run --locked python -m pytest scripts/docker_smoke.py::test_calendar_survives_recreation
+task test-docker
 ```
 
 Тест собирает образ в отдельном проекте со случайным именем и свободным портом.

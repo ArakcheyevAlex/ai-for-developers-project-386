@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from generated.sdk.models.meeting_type_exists_code import MeetingTypeExistsCode
+from .meeting_type_exists_code import MeetingTypeExistsCode
 
 T = TypeVar("T", bound="MeetingTypeExists")
 
