@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.1](https://github.com/ArakcheyevAlex/ai-for-developers-project-386/compare/v0.2.0...v0.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* синхронизировать uv.lock с версией проекта при релизе ([#11](https://github.com/ArakcheyevAlex/ai-for-developers-project-386/issues/11)) ([8766ed2](https://github.com/ArakcheyevAlex/ai-for-developers-project-386/commit/8766ed2a7b9d6575c5710f1b036cb0c5a2729627))
+
+
+### Documentation
+
+* добавить ссылку на развёрнутый календарь и описать хранение данных ([#15](https://github.com/ArakcheyevAlex/ai-for-developers-project-386/issues/15)) ([6cef7df](https://github.com/ArakcheyevAlex/ai-for-developers-project-386/commit/6cef7df1a188c6170b228502367c4ae3a23cd2b0))
+
 ## [0.2.0](https://github.com/ArakcheyevAlex/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
