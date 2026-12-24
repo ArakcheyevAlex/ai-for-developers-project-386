@@ -19,6 +19,7 @@ from generated.sdk.api.default import (
     create_meeting_type,
     list_meeting_types,
     list_slots,
+    list_upcoming_bookings,
 )
 from generated.sdk.models import (
     Booking,
@@ -103,6 +104,22 @@ async def meetings(request: Request) -> HTMLResponse:
         request=request,
         name="meetings.html",
         context={"items": await load_catalog(request)},
+    )
+
+
+@app.get("/admin/bookings", response_class=HTMLResponse, include_in_schema=False)
+async def admin_bookings(request: Request) -> HTMLResponse:
+    items: list[Booking] | None = None
+    async with api_client(request) as client:
+        try:
+            result = await list_upcoming_bookings.asyncio_detailed(client=client)
+        except SDK_ERRORS:
+            pass
+        else:
+            if is_array_response(result) and isinstance(result.parsed, list):
+                items = result.parsed
+    return templates.TemplateResponse(
+        request=request, name="admin_bookings.html", context={"items": items}
     )
 
 

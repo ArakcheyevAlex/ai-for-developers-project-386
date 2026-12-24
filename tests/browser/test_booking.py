@@ -33,6 +33,15 @@ def test_booking(page: Page) -> None:
         "href", "/meetings"
     )
 
+    page.goto("/admin/meetings")
+    page.get_by_role("link", name="Предстоящие встречи").click()
+    expect(page.get_by_text("Время московское (UTC+3)")).to_be_visible()
+    booking = page.get_by_role("article")
+    expect(booking.get_by_role("heading")).to_have_text(f"{date} · 09:30–10:00")
+    expect(booking).to_contain_text("Консультация")
+    expect(booking).to_contain_text("Анна")
+    expect(booking).to_contain_text("anna@example.org")
+
 
 def test_retry_after_conflict(page: Page, server_url: str) -> None:
     created = page.request.post(

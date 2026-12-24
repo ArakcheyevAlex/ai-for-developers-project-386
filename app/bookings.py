@@ -32,6 +32,19 @@ class BookingInput(BaseModel):
         return value
 
 
+@router.get("/api/bookings/upcoming")
+def upcoming_bookings() -> JSONResponse:
+    with database() as db:
+        rows = db.execute(
+            "SELECT meeting_type_id, name AS meeting_type_name, start, end, "
+            "guest_name, guest_email FROM bookings "
+            "JOIN meeting_types ON meeting_types.id = bookings.meeting_type_id "
+            "WHERE start > ? ORDER BY start",
+            (slots.calendar_now().isoformat(),),
+        )
+        return JSONResponse([dict(row) for row in rows])
+
+
 @router.post("/api/bookings", status_code=201)
 def create_booking(item: BookingInput) -> JSONResponse:
     with database() as db, db:

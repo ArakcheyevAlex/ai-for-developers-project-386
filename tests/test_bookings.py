@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.schedule import MOSCOW
 from app.storage import database
-from generated.sdk.api.default import create_booking
+from generated.sdk.api.default import create_booking, list_upcoming_bookings
 
 from .contract import assert_contract
 
@@ -46,6 +46,58 @@ def calendar(monkeypatch: pytest.MonkeyPatch) -> None:
                 },
             )
             assert response.status_code == 201
+
+
+def test_upcoming_bookings(monkeypatch: pytest.MonkeyPatch) -> None:
+    upcoming = f"{URL}/upcoming"
+    with TestClient(app) as client:
+        later = client.post(URL, json={**SHORT, "start": "2026-01-06T14:00:00+03:00"})
+        earlier = client.post(URL, json=HOUR)
+        assert later.status_code == earlier.status_code == 201
+
+        response = client.get(upcoming)
+        assert_contract(response, upcoming, 200)
+        assert response.json() == [earlier.json(), later.json()]
+
+        for hour, expected in [(13, [later.json()]), (14, [])]:
+            now = datetime(2026, 1, 6, hour, tzinfo=MOSCOW)
+            with patch("app.slots.calendar_now", return_value=now):
+                response = client.get(upcoming)
+            assert_contract(response, upcoming, 200)
+            assert response.json() == expected
+
+        with database() as db:
+            assert db.execute("SELECT COUNT(*) FROM bookings").fetchone()[0] == 2
+
+        monkeypatch.setenv("CALENDAR_DB", ".")
+        response = client.get(upcoming)
+        assert_contract(response, upcoming, 503)
+        assert response.json()["code"] == "service_unavailable"
+        assert response.json()["message"]
+
+
+def test_upcoming_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    with TestClient(app) as client:
+        with patch.object(
+            list_upcoming_bookings,
+            "asyncio_detailed",
+            wraps=list_upcoming_bookings.asyncio_detailed,
+        ) as sdk:
+            empty = client.get("/admin/bookings")
+        sdk.assert_awaited_once()
+        assert "Предстоящих встреч нет" in empty.text
+
+        assert client.post(URL, json=HOUR).status_code == 201
+        page = client.get("/admin/bookings")
+        assert "06.01.2026 · 10:00–11:00" in page.text
+        assert "Hour" in page.text
+        assert "Анна" in page.text
+        assert "anna@example.org" in page.text
+
+        monkeypatch.setenv("CALENDAR_DB", ".")
+        error = client.get("/admin/bookings")
+        assert "Не удалось загрузить встречи" in error.text
+        assert "Предстоящих встреч нет" not in error.text
 
 
 def test_overlap_across_types() -> None:

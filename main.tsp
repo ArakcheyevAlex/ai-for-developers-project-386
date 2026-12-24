@@ -104,6 +104,12 @@ model InvalidSlot {
   @body error: ServiceUnavailable;
 };
 
+@route("/api/bookings/upcoming")
+@get op listUpcomingBookings(): Booking[] | {
+  @statusCode status: 503;
+  @body error: ServiceUnavailable;
+};
+
 @route("/api/meeting-types/{id}/slots")
 @get op listSlots(@path id: string): Slot[] | {
   @statusCode status: 404;
