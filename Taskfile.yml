@@ -4,6 +4,24 @@ tasks:
   install:
     cmds:
       - uv sync --locked
+      - npm ci
+
+  generate:
+    cmds:
+      - uv run --locked python scripts/generate.py
+
+  check-generated:
+    cmds:
+      - uv run --locked python scripts/generate.py --check
+
+  check-catalog:
+    cmds:
+      - task: check-generated
+      - task: test-integration
+
+  test-integration:
+    cmds:
+      - uv run --locked python -m pytest tests/test_catalog.py tests/test_app.py
 
   dev:
     cmds:
@@ -24,6 +42,7 @@ tasks:
 
   check:
     cmds:
+      - task: check-generated
       - task: lint
       - task: typecheck
       - task: test

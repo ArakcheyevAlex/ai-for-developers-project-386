@@ -16,4 +16,8 @@ jobs:
       - uses: go-task/setup-task@v2
         with:
           version: "3.48.0"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: task install
       - run: task check
