@@ -48,7 +48,8 @@ def test_calendar_survives_recreation() -> None:
         def get(path: str) -> str:
             with urlopen(f"http://{address}{path}", timeout=5) as response:
                 assert response.status == 200
-                return response.read().decode()
+                body: bytes = response.read()
+                return body.decode()
 
         assert "Записаться на звонок" in get("/")
         assert "Знакомство" in get("/meetings")
