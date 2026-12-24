@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог типов встреч · {{ super() }}{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <h1>Каталог типов встреч</h1>
+    <p>Запись пока недоступна. Здесь можно будет выбрать тип встречи и перейти к календарю.</p>
+    <a class="action" href="{{ url_for('index') }}">На главную</a>
+  </div>
+</div>
+{% endblock %}

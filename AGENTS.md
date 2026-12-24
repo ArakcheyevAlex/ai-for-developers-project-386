@@ -9,3 +9,17 @@ FastAPI запускается из `app/main.py`. Шаблоны Jinja2 с HTMX
 - `task fix` применяет автоисправления и форматирование Ruff.
 
 Сообщения коммитов следуют Conventional Commits, например `feat: добавить каталог встреч`.
+
+## Agent skills
+
+### Issue tracker
+
+Задачи и спецификации ведём в GitHub Issues. См. `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Используем пять стандартных меток triage. См. `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+У проекта один контекст, общий `GLOSSARY.md` и каталог `docs/adr/`. См. `docs/agents/domain.md`.
