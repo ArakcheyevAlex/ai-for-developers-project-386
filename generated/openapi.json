@@ -6,6 +6,81 @@
   },
   "tags": [],
   "paths": {
+    "/api/bookings": {
+      "post": {
+        "operationId": "createBooking",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The server cannot find the requested resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingTypeNotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotTaken"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Client error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InvalidSlot"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingInput"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/meeting-types": {
       "post": {
         "operationId": "createMeetingType",
@@ -146,6 +221,63 @@
   },
   "components": {
     "schemas": {
+      "Booking": {
+        "type": "object",
+        "required": [
+          "meeting_type_id",
+          "start",
+          "guest_name",
+          "guest_email",
+          "meeting_type_name",
+          "end"
+        ],
+        "properties": {
+          "meeting_type_id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "guest_name": {
+            "type": "string"
+          },
+          "guest_email": {
+            "type": "string"
+          },
+          "meeting_type_name": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BookingInput": {
+        "type": "object",
+        "required": [
+          "meeting_type_id",
+          "start",
+          "guest_name",
+          "guest_email"
+        ],
+        "properties": {
+          "meeting_type_id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "guest_name": {
+            "type": "string"
+          },
+          "guest_email": {
+            "type": "string"
+          }
+        }
+      },
       "FieldError": {
         "type": "object",
         "required": [
@@ -155,6 +287,24 @@
         "properties": {
           "field": {
             "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "InvalidSlot": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_slot"
+            ]
           },
           "message": {
             "type": "string"
@@ -253,6 +403,24 @@
           "end": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "SlotTaken": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "slot_taken"
+            ]
+          },
+          "message": {
+            "type": "string"
           }
         }
       },

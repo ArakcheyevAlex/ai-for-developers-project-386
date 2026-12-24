@@ -7,7 +7,7 @@ dependencies = [
     "fastapi",
     "httpx2",
     "jinja2",
-    "pydantic",
+    "pydantic[email]",
     "python-multipart",
     "uvicorn",
 ]
