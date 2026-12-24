@@ -20,4 +20,5 @@ jobs:
         with:
           node-version: "24"
       - run: task install
+      - run: uv run --locked python -m playwright install --with-deps chromium
       - run: task check
