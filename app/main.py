@@ -13,6 +13,11 @@ async def index(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request=request, name="index.html")
 
 
+@app.get("/meetings", response_class=HTMLResponse, include_in_schema=False)
+async def meetings(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request=request, name="meetings.html")
+
+
 @app.get("/status", response_class=PlainTextResponse, include_in_schema=False)
 async def status() -> str:
     return "Сервер доступен"
