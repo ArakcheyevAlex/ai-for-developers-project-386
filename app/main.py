@@ -34,7 +34,7 @@ from generated.sdk.models.meeting_type import MeetingType
 from generated.sdk.models.slot import Slot
 
 from . import bookings, meeting_types
-from .client import SDK_ERRORS, api_client, is_array_response
+from .client import SDK_ERRORS, api_client, read_list
 from .slots import router as slots_router
 from .storage import database
 
@@ -89,13 +89,7 @@ def catalog() -> JSONResponse:
 
 async def load_catalog(request: Request) -> list[MeetingType] | None:
     async with api_client(request) as client:
-        try:
-            result = await list_meeting_types.asyncio_detailed(client=client)
-        except SDK_ERRORS:
-            return None
-        if is_array_response(result) and isinstance(result.parsed, list):
-            return result.parsed
-        return None
+        return await read_list(list_meeting_types.asyncio_detailed(client=client))
 
 
 @app.get("/meetings", response_class=HTMLResponse, include_in_schema=False)
@@ -109,15 +103,8 @@ async def meetings(request: Request) -> HTMLResponse:
 
 @app.get("/admin/bookings", response_class=HTMLResponse, include_in_schema=False)
 async def admin_bookings(request: Request) -> HTMLResponse:
-    items: list[Booking] | None = None
     async with api_client(request) as client:
-        try:
-            result = await list_upcoming_bookings.asyncio_detailed(client=client)
-        except SDK_ERRORS:
-            pass
-        else:
-            if is_array_response(result) and isinstance(result.parsed, list):
-                items = result.parsed
+        items = await read_list(list_upcoming_bookings.asyncio_detailed(client=client))
     return templates.TemplateResponse(
         request=request, name="admin_bookings.html", context={"items": items}
     )
@@ -220,12 +207,7 @@ async def render_slots(
     available = None
     if meeting:
         async with api_client(request) as client:
-            try:
-                result = await list_slots.asyncio_detailed(id, client=client)
-                if is_array_response(result) and isinstance(result.parsed, list):
-                    available = result.parsed
-            except SDK_ERRORS:
-                pass
+            available = await read_list(list_slots.asyncio_detailed(id, client=client))
     chosen = next((s for s in available or [] if s.start.isoformat() == start), None)
     days: dict[date, list[Slot]] = {}
     for slot in available or []:

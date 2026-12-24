@@ -10,6 +10,7 @@ from pydantic import (
 )
 
 from . import slots
+from .meeting_types import meeting_type_not_found
 from .schedule import working_slots
 from .storage import database
 
@@ -54,10 +55,7 @@ def create_booking(item: BookingInput) -> JSONResponse:
             (item.meeting_type_id,),
         ).fetchone()
         if not meeting:
-            return JSONResponse(
-                {"code": "meeting_type_not_found", "message": "Тип встречи не найден"},
-                status_code=404,
-            )
+            return meeting_type_not_found()
         candidates = working_slots(meeting["duration_minutes"], slots.calendar_now())
         slot = next((s for s in candidates if s.start == item.start), None)
         if not slot:

@@ -3,6 +3,7 @@ from datetime import datetime
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
+from .meeting_types import meeting_type_not_found
 from .schedule import MOSCOW, Interval, free_slots
 from .storage import database
 
@@ -20,13 +21,7 @@ def available_slots(id: str) -> JSONResponse:
             "SELECT duration_minutes FROM meeting_types WHERE id = ?", (id,)
         ).fetchone()
         if not meeting:
-            return JSONResponse(
-                {
-                    "code": "meeting_type_not_found",
-                    "message": "Тип встречи не найден",
-                },
-                status_code=404,
-            )
+            return meeting_type_not_found()
         booked = [
             Interval(datetime.fromisoformat(start), datetime.fromisoformat(end))
             for start, end in db.execute("SELECT start, end FROM bookings")

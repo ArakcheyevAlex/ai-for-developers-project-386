@@ -9,6 +9,13 @@ from .storage import database
 router = APIRouter()
 
 
+def meeting_type_not_found() -> JSONResponse:
+    return JSONResponse(
+        {"code": "meeting_type_not_found", "message": "Тип встречи не найден"},
+        status_code=404,
+    )
+
+
 class MeetingTypeInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, strict=True)
 

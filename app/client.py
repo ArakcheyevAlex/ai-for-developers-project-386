@@ -1,18 +1,31 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable
 from contextlib import asynccontextmanager
 
 import httpx2
 from fastapi import Request
 
 from generated.sdk import Client
+from generated.sdk.models import MeetingTypeNotFound, ServiceUnavailable
 from generated.sdk.types import Response
 
 SDK_ERRORS = (httpx2.HTTPError, ValueError, KeyError, TypeError, AttributeError)
 
 
-def is_array_response[T](result: Response[T]) -> bool:
+type ListResponse[T] = (
+    Response[ServiceUnavailable | list[T]]
+    | Response[MeetingTypeNotFound | ServiceUnavailable | list[T]]
+)
+
+
+async def read_list[T](operation: Awaitable[ListResponse[T]]) -> list[T] | None:
+    try:
+        result = await operation
+    except SDK_ERRORS:
+        return None
     # SDK принимает пустой объект за пустой список при переборе JSON.
-    return result.status_code == 200 and result.content.lstrip().startswith(b"[")
+    if result.status_code != 200 or not result.content.lstrip().startswith(b"["):
+        return None
+    return result.parsed if isinstance(result.parsed, list) else None
 
 
 @asynccontextmanager
