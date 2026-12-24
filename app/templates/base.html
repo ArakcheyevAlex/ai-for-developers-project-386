@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ request.app.title }}{% endblock %}</title>
+    <script defer src="/static/htmx.min.js"></script>
     <style>
       body { margin: auto; max-width: 70rem; padding: 2rem 6vw 3rem;
              color: #142342; font: 1.125rem/1.5 system-ui, sans-serif; }
@@ -18,6 +19,16 @@
       .action { display: inline-block; padding: .95rem 1.5rem; border-radius: .85rem;
                 background: #2154da; color: white; font-weight: 650; text-decoration: none; }
       .action:hover { background: #143ba6; }
+      article { border-top: 1px solid #dbe3f0; margin-top: 2rem; padding: 1rem 0;
+                overflow-wrap: anywhere; }
+      article p { margin: .75rem 0 1.25rem; }
+      .schedule { margin-top: 3rem; overflow-wrap: anywhere; }
+      .schedule h1 { margin-top: 1.5rem; }
+      .schedule article { margin-top: 1rem; }
+      .times { display: flex; flex-wrap: wrap; gap: .6rem; }
+      .times a { padding: .6rem 1rem; border-radius: .6rem; background: #e1edff;
+                 color: #143ba6; font-weight: 650; text-decoration: none; }
+      .times a:hover, .times a:focus-visible { background: #2154da; color: white; }
       .action:focus-visible { outline: 3px solid #142342; outline-offset: 4px; }
       ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
            border-top: 1px solid #dbe3f0; padding: 2rem 0 0; }

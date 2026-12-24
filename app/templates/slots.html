@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Выбор времени · {{ super() }}{% endblock %}
+{% block content %}
+<section class="schedule">
+  <a href="/meetings">← К списку встреч</a>
+  {% if missing %}
+  <h1>Тип встречи не найден</h1>
+  {% elif available is none %}
+  <h1>Не удалось загрузить расписание</h1>
+  <a class="action" href="{{ request.url.path }}">Попробовать снова</a>
+  {% else %}
+  <h1>{{ meeting.name }}</h1>
+  <p>{{ meeting.duration_minutes }} мин · Время московское (UTC+3)</p>
+  {% if chosen %}
+  <h2>{{ chosen.start.strftime('%d.%m.%Y') }} · {{ chosen.start.strftime('%H:%M') }}–{{ chosen.end.strftime('%H:%M') }}</h2>
+  <p>Время выбрано. Слот пока не забронирован.</p>
+  <a class="action" href="{{ request.url.path }}">Выбрать другое время</a>
+  {% else %}
+  {% if requested %}<p role="alert">Это время больше недоступно</p>{% endif %}
+  {% for day, slots in days.items() %}
+  <article>
+    <h2>{{ day.strftime('%d.%m.%Y') }}</h2>
+    <div class="times">
+      {% for slot in slots %}
+      <a href="{{ request.url.path }}?start={{ slot.start.isoformat() | urlencode }}">{{ slot.start.strftime('%H:%M') }}</a>
+      {% endfor %}
+    </div>
+  </article>
+  {% else %}
+  <p>В ближайшие 14 дней свободного времени нет.</p>
+  {% endfor %}
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

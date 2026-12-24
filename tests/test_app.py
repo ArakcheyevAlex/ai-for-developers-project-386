@@ -31,7 +31,7 @@ def test_guest_opens_meeting_type_catalog_and_returns() -> None:
         assert catalog.url.path == "/meetings"
         assert catalog.status_code == 200
         assert "Каталог типов встреч" in catalog.text
-        assert "Запись пока недоступна" in catalog.text
+        assert "Пока нет доступных типов встреч" in catalog.text
 
         returned = client.get(link_to(catalog.text, "На главную"))
         assert returned.url == home.url
