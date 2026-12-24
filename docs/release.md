@@ -19,9 +19,9 @@ GitHub Actions создавать pull request.
    `0.1.1`, новая функция (`feat:`) — `0.2.0`, несовместимое изменение
    (`feat!:` или секция `BREAKING CHANGE:`) — `1.0.0`. При сочетании изменений
    выбирается самое старшее повышение.
-3. В ветке релизного pull request выполните `uv lock`. Стратегия Python обновляет
-   `pyproject.toml`, а версию `call-calendar` в `uv.lock` обновляет uv. Проверьте,
-   что обе версии совпадают, и добавьте обновлённый `uv.lock` в тот же pull request.
+3. Release Please обновляет версию `call-calendar` в `uv.lock` через правило
+   `extra-files` в `release-please-config.json`. Проверьте в релизном pull request,
+   что версия совпадает с `pyproject.toml`, а версии зависимостей не изменились.
 4. Проверьте результаты Check и hexlet-check для последнего коммита ветки.
    Push от встроенного `GITHUB_TOKEN` не запускает эти workflow. Если проверок
    нет, выполните `task install` и `task check-all` локально перед слиянием.
