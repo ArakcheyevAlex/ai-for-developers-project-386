@@ -25,7 +25,11 @@ tasks:
 
   test-integration:
     cmds:
-      - uv run --locked python -m pytest tests/test_catalog.py tests/test_app.py tests/test_slots.py
+      - uv run --locked python -m pytest tests/test_catalog.py tests/test_app.py tests/test_slots.py tests/test_meeting_types.py
+
+  test-browser:
+    cmds:
+      - uv run --locked python -m pytest tests/browser
 
   dev:
     cmds:

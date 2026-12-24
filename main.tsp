@@ -16,6 +16,37 @@ model ServiceUnavailable {
   message: string;
 }
 
+model FieldError {
+  field: string;
+  message: string;
+}
+
+model ValidationError {
+  code: "validation_error";
+  message: string;
+  errors: FieldError[];
+}
+
+model MeetingTypeExists {
+  code: "meeting_type_exists";
+  message: string;
+}
+
+@route("/api/meeting-types")
+@post op createMeetingType(@body item: MeetingType): {
+  @statusCode status: 201;
+  @body result: MeetingType;
+} | {
+  @statusCode status: 409;
+  @body error: MeetingTypeExists;
+} | {
+  @statusCode status: 422;
+  @body error: ValidationError;
+} | {
+  @statusCode status: 503;
+  @body error: ServiceUnavailable;
+};
+
 @route("/api/meeting-types")
 @get op listMeetingTypes(): MeetingType[] | {
   @statusCode status: 503;
